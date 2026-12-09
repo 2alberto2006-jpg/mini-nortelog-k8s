@@ -1,10 +1,14 @@
 CLUSTER := mini-nortelog
 NS := mini-nortelog
 
-.PHONY: cluster deploy stop start destroy
+.PHONY: cluster secret deploy stop start destroy
 
 cluster:
 	k3d cluster create --config k3d/cluster.yaml
+
+secret:
+	kubectl create namespace $(NS) --dry-run=client -o yaml | kubectl apply -f -
+	kubectl -n $(NS) create secret generic postgres-credenciales --from-env-file=.env --dry-run=client -o yaml | kubectl apply -f -
 
 deploy:
 	kubectl apply -k k8s
