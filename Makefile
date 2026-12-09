@@ -1,7 +1,7 @@
 CLUSTER := mini-nortelog
 NS := mini-nortelog
 
-.PHONY: cluster secret deploy stop start destroy
+.PHONY: cluster secret deploy test stop start destroy
 
 cluster:
 	k3d cluster create --config k3d/cluster.yaml
@@ -22,3 +22,6 @@ start:
 
 destroy:
 	k3d cluster delete $(CLUSTER)
+
+test:
+	for h in web envios adminer; do curl -fsS --retry 15 --retry-all-errors --retry-delay 2 -o /dev/null -w "$$h.nortelog.localhost %{http_code}\n" -H "Host: $$h.nortelog.localhost" http://localhost:8080 || exit 1; done
