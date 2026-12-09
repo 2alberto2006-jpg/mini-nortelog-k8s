@@ -1,7 +1,8 @@
 CLUSTER := mini-nortelog
 NS := mini-nortelog
+IMAGES := nginx:1.30.8-alpine traefik/whoami:v1.11.0 postgres:18.7-alpine adminer:5.5.1
 
-.PHONY: cluster secret deploy test stop start destroy
+.PHONY: cluster secret deploy test images stop start destroy
 
 cluster:
 	k3d cluster create --config k3d/cluster.yaml
@@ -25,3 +26,7 @@ destroy:
 
 test:
 	for h in web envios adminer; do curl -fsS --retry 15 --retry-all-errors --retry-delay 2 -o /dev/null -w "$$h.nortelog.localhost %{http_code}\n" -H "Host: $$h.nortelog.localhost" http://localhost:8080 || exit 1; done
+
+images:
+	for i in $(IMAGES); do docker pull $$i; done
+	k3d image import -c $(CLUSTER) $(IMAGES)
