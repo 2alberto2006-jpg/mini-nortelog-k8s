@@ -2,3 +2,4 @@
 kubeconfig
 *.kubeconfig
 .kube/
+imagenes.tar
