@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-html
+  labels:
+    app: web
+    part-of: mini-nortelog
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <title>NorteLog</title>
+    </head>
+    <body style="font-family: Arial, sans-serif; margin: 0; background: #f2f4f7; color: #1d2a3a;">
+      <div style="background: #0b3d5c; color: #fff; padding: 30px;">
+        <h1>NorteLog</h1>
+        <p>Log&iacute;stica y transporte en el norte de Espa&ntilde;a</p>
+      </div>
+      <div style="padding: 30px;">
+        <p>Web corporativa desplegada en Kubernetes con k3d</p>
+        <p>Autor: Alberto</p>
+        <p>Fecha: 09/12/2026</p>
+      </div>
+    </body>
+    </html>
