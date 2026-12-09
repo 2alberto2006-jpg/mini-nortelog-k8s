@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: yamllint
+        run: pipx run yamllint==1.38.0 .
+      - name: kubeconform
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -ignore-filename-pattern kustomization.yaml /repo/k8s
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  desplegar:
+    needs: validar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Instalar k3d y kubectl
+        run: |
+          curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
+          curl -sLO https://dl.k8s.io/release/v1.35.5/bin/linux/amd64/kubectl
+          sudo install -m 0755 kubectl /usr/local/bin/kubectl
+      - name: Crear el clúster
+        run: make cluster
+      - name: Crear el Secret
+        run: |
+          cp .env.example .env
+          make secret
+      - name: Desplegar
+        run: make deploy
+      - name: Probar las 3 URLs
+        run: make test
+      - name: Borrar el clúster
+        if: always()
+        run: make destroy
