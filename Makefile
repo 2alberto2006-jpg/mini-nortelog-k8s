@@ -28,5 +28,7 @@ test:
 	for h in web envios adminer; do curl -fsS --retry 15 --retry-all-errors --retry-delay 2 -o /dev/null -w "$$h.nortelog.localhost %{http_code}\n" -H "Host: $$h.nortelog.localhost" http://localhost:8080 || exit 1; done
 
 images:
-	for i in $(IMAGES); do docker pull $$i; done
-	k3d image import -c $(CLUSTER) $(IMAGES)
+	for i in $(IMAGES); do docker pull --platform linux/amd64 $$i; done
+	docker save --platform linux/amd64 -o imagenes.tar $(IMAGES)
+	k3d image import -c $(CLUSTER) imagenes.tar
+	rm -f imagenes.tar
